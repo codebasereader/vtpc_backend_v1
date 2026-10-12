@@ -6,6 +6,7 @@ const { actorSnapshot, roleSnapshot, recordLabel } = require("./access");
 const REDACT_KEYS = new Set([
   "password",
   "passwordHash",
+  "passwordHistory",
   "currentPassword",
   "newPassword",
   "token",
@@ -13,7 +14,7 @@ const REDACT_KEYS = new Set([
   "session",
   "cookie",
 ]);
-const SKIP_KEYS = new Set(["__v", "passwordHash", "updatedAt"]);
+const SKIP_KEYS = new Set(["__v", "passwordHash", "passwordHistory", "updatedAt"]);
 const MAX_VALUE_CHARS = 2000;
 const MUTATING = new Set([
   "create",

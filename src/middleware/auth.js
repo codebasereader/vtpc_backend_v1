@@ -6,6 +6,7 @@ const { staffPermissionForGroup } = require("../config/permissions");
 const { findByParam } = require("../utils/lookup");
 const { StaffMember } = require("../models");
 const env = require("../config/env");
+const { browserFingerprint } = require("../utils/sessionBinding");
 
 function forbidden(req, next, resource) {
   record(req, {
@@ -37,7 +38,9 @@ async function attachUser(req, res, next) {
     const startedAt = req.session.createdAt || now;
     const lastSeen = req.session.lastSeen || now;
     const timedOut = now - startedAt > env.sessionAbsoluteMs || now - lastSeen > env.sessionIdleMs;
-    if (!user || !user.isActive || !user.role || timedOut) {
+    // Sessions with no browser fingerprint pre-date this check; they must log in again.
+    const wrongBrowser = req.session.browser !== browserFingerprint(req);
+    if (!user || !user.isActive || !user.role || timedOut || wrongBrowser) {
       const sessionId = req.session.auditSessionId;
       const endedBy = user && !user.isActive ? "deactivated" : "expired";
       req.session.destroy(() => {});

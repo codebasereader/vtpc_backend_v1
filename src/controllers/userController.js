@@ -142,7 +142,10 @@ const resetPassword = asyncHandler(async (req, res) => {
   const user = await findByParamOrThrow(AdminUser, req.params.id, null, "User");
   await user.populate("role");
   const newPassword = assertPassword(req.body?.newPassword, "New password");
-  user.passwordHash = await AdminUser.hashPassword(newPassword);
+  if (await user.hasUsedPassword(newPassword)) {
+    throw new HttpError(400, "That password was used before. Choose one this account has not used recently.");
+  }
+  await user.setPassword(newPassword);
   user.mustChangePassword = true;
   await user.save();
   await endUserSessions(user._id, "password_reset");

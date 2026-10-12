@@ -5,6 +5,8 @@ const { asyncHandler, HttpError } = require("../utils/errors");
 const { authView } = require("../utils/access");
 const { assertPassword } = require("../utils/password");
 const { record, startSession, endSession, endOtherUserSessions } = require("../utils/audit");
+const { browserFingerprint } = require("../utils/sessionBinding");
+const guard = require("../utils/loginGuard");
 
 const EMAIL_SHAPE = /^[^\s@]{1,64}@[^\s@]{1,255}$/;
 // Compared against when the email is unknown, so a wrong email and a wrong
@@ -17,6 +19,18 @@ const login = asyncHandler(async (req, res) => {
 
   if (!email || !password) {
     throw new HttpError(400, "Email and password are required");
+  }
+
+  // After repeated failures the form must also answer a simple question.
+  if (guard.needsChallenge(req.ip, email)) {
+    const answered = guard.verifyChallenge(req.body?.captchaToken, req.body?.captchaAnswer);
+    if (!answered) {
+      throw new HttpError(
+        401,
+        req.body?.captchaToken ? "That answer was not correct. Please try the new question." : "Please answer the question to continue.",
+        "CAPTCHA_REQUIRED"
+      );
+    }
   }
 
   const user = await AdminUser.findOne({ email }).populate("role");
@@ -42,8 +56,14 @@ const login = asyncHandler(async (req, res) => {
         },
       ],
     });
-    throw new HttpError(401, "Invalid email or password");
+    guard.recordFailure(req.ip, email);
+    throw new HttpError(
+      401,
+      "Invalid email or password",
+      guard.needsChallenge(req.ip, email) ? "CAPTCHA_REQUIRED" : undefined
+    );
   }
+  guard.clearFailures(req.ip, email);
 
   user.lastLoginAt = new Date();
   await user.save();
@@ -54,8 +74,15 @@ const login = asyncHandler(async (req, res) => {
   });
   req.session.userId = String(user._id);
   req.session.createdAt = Date.now();
+  req.session.browser = browserFingerprint(req);
   req.user = user;
   await startSession(req, user);
+  // One login per account: signing in here signs the account out everywhere else.
+  await endOtherUserSessions(
+    user._id,
+    { keepSessionId: req.sessionID, keepAuditSessionId: req.session.auditSessionId },
+    "signed_in_elsewhere"
+  );
 
   await new Promise((resolve, reject) => {
     req.session.save((err) => (err ? reject(err) : resolve()));
@@ -76,6 +103,10 @@ const logout = asyncHandler(async (req, res) => {
   res.json({ message: "Logged out" });
 });
 
+const captcha = asyncHandler(async (req, res) => {
+  res.json(guard.createChallenge());
+});
+
 const me = asyncHandler(async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, "Authentication required");
@@ -93,7 +124,10 @@ const changePassword = asyncHandler(async (req, res) => {
   if (!matches) {
     throw new HttpError(400, "Current password is incorrect");
   }
-  req.user.passwordHash = await AdminUser.hashPassword(newPassword);
+  if (await req.user.hasUsedPassword(newPassword)) {
+    throw new HttpError(400, "That password was used before. Choose one you have not used recently.");
+  }
+  await req.user.setPassword(newPassword);
   req.user.mustChangePassword = false;
   await req.user.save();
   // Anyone else logged in with the old password is signed out; this session stays.
@@ -111,4 +145,4 @@ const changePassword = asyncHandler(async (req, res) => {
   res.json({ message: "Password updated" });
 });
 
-module.exports = { login, logout, me, changePassword };
+module.exports = { login, logout, me, changePassword, captcha };

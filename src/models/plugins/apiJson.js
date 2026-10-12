@@ -21,6 +21,7 @@ function apiJson(schema, { idFrom, keepTimestamps = false } = {}) {
     delete ret._id;
     delete ret.__v;
     delete ret.passwordHash;
+    delete ret.passwordHistory;
     flattenMaps(ret);
     if (!keepTimestamps) {
       delete ret.createdAt;

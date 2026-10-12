@@ -75,7 +75,7 @@ module.exports = {
   cookieSameSite: (process.env.COOKIE_SAMESITE || "lax").toLowerCase(),
   sessionDays: Number(process.env.SESSION_DAYS) || 7,
   // A login ends after this long without activity, and never lasts longer than the absolute limit.
-  sessionIdleMs: (Number(process.env.SESSION_IDLE_MINUTES) || 120) * 60 * 1000,
+  sessionIdleMs: (Number(process.env.SESSION_IDLE_MINUTES) || 20) * 60 * 1000,
   sessionAbsoluteMs: (Number(process.env.SESSION_ABSOLUTE_HOURS) || 12) * 60 * 60 * 1000,
   trustProxy: Number(process.env.TRUST_PROXY) || 0,
   admin: {
