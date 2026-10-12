@@ -74,6 +74,7 @@ const login = asyncHandler(async (req, res) => {
   });
   req.session.userId = String(user._id);
   req.session.createdAt = Date.now();
+  req.session.lastSeen = req.session.createdAt;
   req.session.browser = browserFingerprint(req);
   req.user = user;
   await startSession(req, user);

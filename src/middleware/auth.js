@@ -36,7 +36,8 @@ async function attachUser(req, res, next) {
     const user = await AdminUser.findById(req.session.userId).populate("role");
     const now = Date.now();
     const startedAt = req.session.createdAt || now;
-    const lastSeen = req.session.lastSeen || now;
+    // A session with no activity time yet counts from when it started (never from "now").
+    const lastSeen = req.session.lastSeen || startedAt;
     const timedOut = now - startedAt > env.sessionAbsoluteMs || now - lastSeen > env.sessionIdleMs;
     // Sessions with no browser fingerprint pre-date this check; they must log in again.
     const wrongBrowser = req.session.browser !== browserFingerprint(req);
