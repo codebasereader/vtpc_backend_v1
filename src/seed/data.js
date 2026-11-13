@@ -106,13 +106,7 @@ const offices = [
   },
 ];
 
-const staff = [
-  { name: "Chairperson", role: "Chairman", group: "org-chart", order: 1, photo: "/uploads/staff/chairman.jpg" },
-  { name: "Managing Director", role: "Managing Director", group: "org-chart", order: 2, photo: "/uploads/staff/md.jpg" },
-  { name: "General Manager", role: "General Manager", group: "org-chart", order: 3, photo: "/uploads/staff/gm.jpg" },
-  { name: "Council Member 1", role: "Member", group: "governing-council", order: 1, photo: "/uploads/staff/council-1.jpg" },
-  { name: "Council Member 2", role: "Member", group: "governing-council", order: 2, photo: "/uploads/staff/council-2.jpg" },
-];
+const { staff } = require("./staffData");
 
 const cities = [
   { slug: "bengaluru", name: "Bengaluru", state: "Karnataka", country: "India" },

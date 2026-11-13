@@ -5,6 +5,9 @@ const staffMemberSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     role: { type: String, required: true, trim: true },
+    // Optional Kannada versions; the public site falls back to name/role when empty.
+    nameKn: { type: String, default: "", trim: true },
+    roleKn: { type: String, default: "", trim: true },
     group: {
       type: String,
       enum: ["org-chart", "governing-council"],
