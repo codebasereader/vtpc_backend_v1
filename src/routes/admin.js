@@ -95,14 +95,14 @@ router.delete("/event-sectors/:id", eventSectors.remove);
 
 router.post(
   "/gi-products",
-  setUploadFolders({ image: "gi-products", video: "gi-videos", file: "gi-products" }),
-  upload.any(), optimizeUploadedImages,
+  setUploadFolders({ image: "gi-products", images: "gi-products", video: "gi-videos", file: "gi-products" }),
+  upload.gallery(), optimizeUploadedImages,
   giProducts.create
 );
 router.put(
   "/gi-products/:id",
-  setUploadFolders({ image: "gi-products", video: "gi-videos", file: "gi-products" }),
-  upload.any(), optimizeUploadedImages,
+  setUploadFolders({ image: "gi-products", images: "gi-products", video: "gi-videos", file: "gi-products" }),
+  upload.gallery(), optimizeUploadedImages,
   giProducts.update
 );
 router.delete("/gi-products/:id", giProducts.remove);

@@ -112,11 +112,20 @@ function fileFilter(req, file, cb) {
   cb(null, true);
 }
 
-const rawUpload = multer({
-  storage,
-  fileFilter,
-  limits: { fileSize: 80 * 1024 * 1024, files: 4 },
-});
+function createUploader(maxFiles) {
+  return multer({
+    storage,
+    fileFilter,
+    limits: { fileSize: 80 * 1024 * 1024, files: maxFiles },
+  });
+}
+
+const rawUpload = createUploader(4);
+
+// Most extra photos a record may hold besides its main image.
+const GALLERY_MAX_IMAGES = 5;
+// Main image + video + the extra photos.
+const galleryUpload = createUploader(GALLERY_MAX_IMAGES + 2);
 
 function removeFiles(files) {
   for (const file of files) {
@@ -151,6 +160,7 @@ function verifyUploadedFiles(req, res, next) {
 const upload = {
   any: () => [rawUpload.any(), verifyUploadedFiles],
   single: (field) => [rawUpload.single(field), verifyUploadedFiles],
+  gallery: () => [galleryUpload.any(), verifyUploadedFiles],
 };
 
 function setUploadFolder(folder) {
@@ -270,6 +280,8 @@ module.exports = {
   NEWSLETTER_PDF_MAX_BYTES,
   ensureUploadDirs,
   upload,
+  GALLERY_MAX_IMAGES,
+  removeFiles,
   setUploadFolder,
   setUploadFolders,
   optimizeUploadedImages,

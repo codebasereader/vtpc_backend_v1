@@ -14,6 +14,7 @@ const {
   DownloadCategory,
 } = require("../models");
 const { makeCrud } = require("./crud");
+const { GALLERY_MAX_IMAGES } = require("../utils/upload");
 const { asyncHandler } = require("../utils/errors");
 const { findByParamOrThrow } = require("../utils/lookup");
 
@@ -67,6 +68,7 @@ const giProducts = makeCrud(GIProduct, {
   slugField: "slug",
   slugFrom: "name.en",
   fileFields: { image: "gi-products", video: "gi-videos" },
+  gallery: { field: "images", keepField: "keepImages", max: GALLERY_MAX_IMAGES },
 });
 
 const offices = makeCrud(Office, { label: "Office", resource: "offices" });

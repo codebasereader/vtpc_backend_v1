@@ -22,6 +22,9 @@ function withAbsoluteUrls(payload) {
       next[field] = absoluteUrl(next[field]);
     }
   }
+  if (Array.isArray(next.images)) {
+    next.images = next.images.map(absoluteUrl);
+  }
   return next;
 }
 

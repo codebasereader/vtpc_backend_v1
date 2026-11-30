@@ -9,6 +9,8 @@ const giProductSchema = new mongoose.Schema(
     category: { type: String, default: "" },
     featured: { type: Boolean, default: false },
     image: { type: String, default: "" },
+    // Extra photos besides the main `image`. Products saved before this field read as [].
+    images: { type: [String], default: [] },
     video: { type: String, default: "" },
     videoStatus: { type: String, default: null },
     summary: { type: bilingualSchema, default: () => ({}) },
