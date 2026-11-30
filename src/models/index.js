@@ -28,6 +28,7 @@ const SiteVisit = require("./SiteVisit");
 const StateExport = require("./StateExport");
 const TopProduct = require("./TopProduct");
 const CountryProduct = require("./CountryProduct");
+const GalleryAlbum = require("./GalleryAlbum");
 
 module.exports = {
   Page,
@@ -60,4 +61,5 @@ module.exports = {
   StateExport,
   TopProduct,
   CountryProduct,
+  GalleryAlbum,
 };

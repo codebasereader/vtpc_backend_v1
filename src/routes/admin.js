@@ -11,6 +11,7 @@ const uploadCtrl = require("../controllers/uploadController");
 const roles = require("../controllers/roleController");
 const users = require("../controllers/userController");
 const audit = require("../controllers/auditController");
+const gallery = require("../controllers/galleryController");
 const {
   leaders,
   cities,
@@ -149,6 +150,16 @@ router.delete("/download-categories/:id", downloadCategories.remove);
 router.post("/downloads", setUploadFolders({ file: "downloads", fileUrl: "downloads" }), upload.any(), optimizeUploadedImages, downloads.create);
 router.put("/downloads/:id", setUploadFolders({ file: "downloads", fileUrl: "downloads" }), upload.any(), optimizeUploadedImages, downloads.update);
 router.delete("/downloads/:id", downloads.remove);
+
+router.get("/gallery", gallery.listAdmin);
+router.post("/gallery", gallery.create);
+router.get("/gallery/:id", gallery.getAdmin);
+router.put("/gallery/:id", gallery.update);
+router.delete("/gallery/:id", gallery.remove);
+router.post("/gallery/:id/media", setUploadFolders({ file: "gallery" }), upload.single("file"), optimizeUploadedImages, gallery.addMedia);
+router.put("/gallery/:id/media-order", gallery.reorderMedia);
+router.put("/gallery/:id/media/:mediaId", gallery.updateMedia);
+router.delete("/gallery/:id/media/:mediaId", gallery.removeMedia);
 
 router.get("/newsletter/subscribers", newsletter.list);
 router.get("/newsletter/subscribers/export", newsletter.exportCsv);

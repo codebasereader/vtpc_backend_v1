@@ -6,6 +6,7 @@ const contactEnquiry = require("../controllers/contactEnquiryController");
 const forms = require("../controllers/formController");
 const newsletter = require("../controllers/newsletterController");
 const visits = require("../controllers/visitController");
+const gallery = require("../controllers/galleryController");
 const lastUpdated = require("../controllers/lastUpdatedController");
 const {
   leaders,
@@ -45,6 +46,8 @@ router.get("/events", events.list);
 router.get("/events/:id", events.get);
 router.get("/taluks", taluks.list);
 router.get("/warehouses", warehouses.list);
+router.get("/gallery", gallery.listPublic);
+router.get("/gallery/:slug", gallery.getPublic);
 router.get("/download-categories", downloadCategories.list);
 router.get("/downloads", downloads.list);
 router.get("/downloads/:id/file", downloadFile.sendAttachment);

@@ -11,6 +11,7 @@ const {
   Leader,
   DownloadCategory,
   MarketRelease,
+  GalleryAlbum,
 } = require("../models");
 const { asyncHandler } = require("../utils/errors");
 
@@ -27,6 +28,7 @@ const MODELS = [
   Leader,
   DownloadCategory,
   MarketRelease,
+  GalleryAlbum,
 ];
 
 const lastUpdated = asyncHandler(async (req, res) => {

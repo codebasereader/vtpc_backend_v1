@@ -14,6 +14,7 @@ const FOLDERS = [
   "gi-videos",
   "focus-sectors",
   "downloads",
+  "gallery",
   "newsletters",
   "misc",
 ];
