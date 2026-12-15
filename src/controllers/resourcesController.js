@@ -12,6 +12,8 @@ const {
   Warehouse,
   Download,
   DownloadCategory,
+  RtiMenu,
+  Announcement,
 } = require("../models");
 const { makeCrud } = require("./crud");
 const { GALLERY_MAX_IMAGES } = require("../utils/upload");
@@ -111,6 +113,20 @@ const downloads = makeCrud(Download, {
   fileFields: { fileUrl: "downloads" },
 });
 
+const announcements = makeCrud(Announcement, {
+  label: "Announcement",
+  resource: "announcements",
+  sort: { order: 1, createdAt: 1 },
+  fileFields: { fileUrl: "downloads" },
+});
+
+const rtiMenus = makeCrud(RtiMenu, {
+  label: "RTI menu",
+  resource: "rtiMenus",
+  sort: { order: 1, createdAt: 1 },
+  fileFields: { fileUrl: "downloads" },
+});
+
 module.exports = {
   leaders,
   districts,
@@ -125,4 +141,6 @@ module.exports = {
   warehouses,
   downloadCategories,
   downloads,
+  rtiMenus,
+  announcements,
 };

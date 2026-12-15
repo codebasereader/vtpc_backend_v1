@@ -13,6 +13,8 @@ const Taluk = require("./Taluk");
 const Warehouse = require("./Warehouse");
 const Download = require("./Download");
 const DownloadCategory = require("./DownloadCategory");
+const RtiMenu = require("./RtiMenu");
+const Announcement = require("./Announcement");
 const HomepageContent = require("./HomepageContent");
 const NewsletterSubscriber = require("./NewsletterSubscriber");
 const NewsletterIssue = require("./NewsletterIssue");
@@ -46,6 +48,8 @@ module.exports = {
   Warehouse,
   Download,
   DownloadCategory,
+  RtiMenu,
+  Announcement,
   HomepageContent,
   NewsletterSubscriber,
   NewsletterIssue,

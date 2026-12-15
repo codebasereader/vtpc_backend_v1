@@ -14,8 +14,8 @@ const warehouses = [
   { type: "air-cargo", name: "Air Cargo Terminal at Hubballi", address: "Hubballi", district: "dharwad", taluk: "Hubballi" },
 
   // 2. Port Terminals
-  { type: "port-terminal", name: "New Mangalore Port Authority (NMPA)", address: "Panambur, Mangaluru", district: "dakshina-kannada", taluk: "Mangaluru" },
-  { type: "port-terminal", name: "Old Mangaluru Port", address: "Mangaluru", district: "dakshina-kannada", taluk: "Mangaluru" },
+  { type: "port-terminal", name: "New Mangalore Port Authority (NMPA)", address: "Panambur, Mangalore", district: "dakshina-kannada", taluk: "Mangalore" },
+  { type: "port-terminal", name: "Old Mangalore Port", address: "Mangalore", district: "dakshina-kannada", taluk: "Mangalore" },
   { type: "port-terminal", name: "Karwar Port", address: "Karwar", district: "uttara-kannada", taluk: "Karwar" },
 
   // 3. Inland Container Depots (ICDs)
@@ -28,10 +28,10 @@ const warehouses = [
   { type: "cfs", name: "Hindustan Aeronautics Ltd., (HAL-CFS)", address: "Hal Cargo Complex, Old Airport Road, Bengaluru", district: "bengaluru-urban", taluk: "Bengaluru East" },
   { type: "cfs", name: "Marigold Logistics Pvt. Ltd.", address: "Kanekallu Village, HoskoteTaluk, Bengaluru Rural", district: "bengaluru-rural", taluk: "Hoskote" },
   { type: "cfs", name: "Central Warehouse Corportaion", address: "EPIP Zone, Whitefield, Bengaluru", district: "bengaluru-urban", taluk: "Bengaluru East" },
-  { type: "cfs", name: "CWC", address: "Panambur, Mangaluru", district: "dakshina-kannada", taluk: "Mangaluru" },
+  { type: "cfs", name: "CWC", address: "Panambur, Mangalore", district: "dakshina-kannada", taluk: "Mangalore" },
 
   // Air Freight Station (AFS)
-  { type: "afs", name: "AAICLAS, Bajpe (AFS)", address: "Old Airport, Bajpe, Mangaluru", district: "dakshina-kannada", taluk: "Mangaluru" },
+  { type: "afs", name: "AAICLAS, Bajpe (AFS)", address: "Old Airport, Bajpe, Mangalore", district: "dakshina-kannada", taluk: "Mangalore" },
 ];
 
 module.exports = { warehouses };

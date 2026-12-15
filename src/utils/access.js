@@ -1,4 +1,4 @@
-const { PERMISSION_KEYS } = require("../config/permissions");
+const { PERMISSION_KEYS, ACTION_KEY_SET, actionKeysFor } = require("../config/permissions");
 
 function roleDoc(user) {
   const role = user?.role;
@@ -11,11 +11,23 @@ function isSuperAdmin(user) {
   return Boolean(roleDoc(user)?.isSystem);
 }
 
+/**
+ * What a (non-system) role may do: the sections it can open, plus its add/edit/delete keys. A role
+ * from before those keys existed gets every action in each section it can open.
+ */
+function rolePermissionKeys(role) {
+  const stored = role?.permissions || [];
+  const sections = stored.filter((key) => PERMISSION_KEYS.includes(key));
+  if (!role?.actionsConfigured) return [...sections, ...sections.flatMap(actionKeysFor)];
+  const actions = stored.filter((key) => ACTION_KEY_SET.has(key) && sections.includes(key.split(":")[0]));
+  return [...sections, ...actions];
+}
+
 function permissionList(user) {
-  if (isSuperAdmin(user)) return [...PERMISSION_KEYS];
+  if (isSuperAdmin(user)) return [...PERMISSION_KEYS, ...PERMISSION_KEYS.flatMap(actionKeysFor)];
   const role = roleDoc(user);
   if (!role) return [];
-  return (role.permissions || []).filter((key) => PERMISSION_KEYS.includes(key));
+  return rolePermissionKeys(role);
 }
 
 function roleView(role) {
@@ -72,6 +84,7 @@ function recordLabel(doc) {
 module.exports = {
   isSuperAdmin,
   permissionList,
+  rolePermissionKeys,
   roleView,
   authView,
   actorSnapshot,

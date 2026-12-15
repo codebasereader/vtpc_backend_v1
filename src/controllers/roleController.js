@@ -2,8 +2,15 @@ const { Role, AdminUser } = require("../models");
 const { asyncHandler, HttpError } = require("../utils/errors");
 const { findByParamOrThrow } = require("../utils/lookup");
 const { toSlug } = require("../utils/slug");
-const { PERMISSION_GROUPS, isCatalogKey } = require("../config/permissions");
+const { PERMISSION_GROUPS, PERMISSION_KEY_SET, isCatalogKey } = require("../config/permissions");
+const { rolePermissionKeys } = require("../utils/access");
 const { record } = require("../utils/audit");
+
+/** Unique, known keys only; an add/edit/delete key is kept only when its section is switched on. */
+function cleanKeys(keys) {
+  const unique = [...new Set(keys.map(String))];
+  return unique.filter((key) => PERMISSION_KEY_SET.has(key) || unique.includes(key.split(":")[0]));
+}
 
 function roleJson(role, userCount = 0) {
   const json = role.toJSON();
@@ -13,7 +20,7 @@ function roleJson(role, userCount = 0) {
     slug: json.slug,
     description: json.description || "",
     // Keys that are no longer in the catalog (e.g. a removed page) are hidden.
-    permissions: json.isSystem ? [] : (json.permissions || []).filter(isCatalogKey),
+    permissions: json.isSystem ? [] : rolePermissionKeys(json),
     isSystem: Boolean(json.isSystem),
     userCount,
     createdAt: json.createdAt,
@@ -59,7 +66,9 @@ const create = asyncHandler(async (req, res) => {
     name,
     slug,
     description: String(req.body?.description || "").trim().slice(0, 300),
-    permissions,
+    permissions: cleanKeys(permissions),
+    // A role made here starts with exactly the actions it is given (none, unless sent).
+    actionsConfigured: true,
     isSystem: false,
   });
   record(req, {
@@ -110,11 +119,12 @@ const updatePermissions = asyncHandler(async (req, res) => {
   for (const key of permissions) {
     if (!isCatalogKey(key)) throw new HttpError(400, `Unknown permission: ${key}`);
   }
-  const unique = [...new Set(permissions)];
-  const from = [...(role.permissions || [])];
+  const unique = cleanKeys(permissions);
+  const from = rolePermissionKeys(role);
   const added = unique.filter((key) => !from.includes(key));
   const removed = from.filter((key) => !unique.includes(key));
   role.permissions = unique;
+  role.actionsConfigured = true;
   await role.save();
   const userCount = await AdminUser.countDocuments({ role: role._id });
   record(req, {

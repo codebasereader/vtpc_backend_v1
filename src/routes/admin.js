@@ -25,6 +25,8 @@ const {
   warehouses,
   downloadCategories,
   downloads,
+  rtiMenus,
+  announcements,
 } = require("../controllers/resourcesController");
 const market = require("../controllers/marketIntelligenceController");
 const marketReleases = require("../controllers/marketReleaseController");
@@ -32,6 +34,8 @@ const {
   requireAuth,
   requirePasswordChanged,
   requirePermission,
+  requireAction,
+  requireActionOn,
   requireAnyPermission,
   requireAnyCatalogPermission,
   requireSuperAdmin,
@@ -51,7 +55,7 @@ router.use(requireAuth);
 router.use(requirePasswordChanged);
 
 for (const [prefix, key] of ROUTE_PERMISSIONS) {
-  router.use(prefix, requirePermission(key));
+  router.use(prefix, requirePermission(key), requireAction(key));
 }
 
 router.post(
@@ -151,6 +155,14 @@ router.post("/downloads", setUploadFolders({ file: "downloads", fileUrl: "downlo
 router.put("/downloads/:id", setUploadFolders({ file: "downloads", fileUrl: "downloads" }), upload.any(), optimizeUploadedImages, downloads.update);
 router.delete("/downloads/:id", downloads.remove);
 
+router.post("/rti-menus", setUploadFolders({ file: "downloads", fileUrl: "downloads" }), upload.any(), optimizeUploadedImages, rtiMenus.create);
+router.put("/rti-menus/:id", setUploadFolders({ file: "downloads", fileUrl: "downloads" }), upload.any(), optimizeUploadedImages, rtiMenus.update);
+router.delete("/rti-menus/:id", rtiMenus.remove);
+
+router.post("/announcements", setUploadFolders({ file: "downloads", fileUrl: "downloads" }), upload.any(), optimizeUploadedImages, announcements.create);
+router.put("/announcements/:id", setUploadFolders({ file: "downloads", fileUrl: "downloads" }), upload.any(), optimizeUploadedImages, announcements.update);
+router.delete("/announcements/:id", announcements.remove);
+
 router.get("/gallery", gallery.listAdmin);
 router.post("/gallery", gallery.create);
 router.get("/gallery/:id", gallery.getAdmin);
@@ -172,13 +184,14 @@ router.get(
 router.post(
   "/newsletter/issues",
   requirePermission("newsletterIssues"),
+  requireActionOn("newsletterIssues", "add"),
   setUploadFolders({ attachment: "newsletters" }),
   upload.any(),
   assertNewsletterPdf,
   newsletterIssues.create
 );
-router.post("/newsletter/issues/:id/send", requirePermission("newsletterIssues"), newsletterIssues.send);
-router.delete("/newsletter/issues/:id", requirePermission("newsletterIssues"), newsletterIssues.remove);
+router.post("/newsletter/issues/:id/send", requirePermission("newsletterIssues"), requireActionOn("newsletterIssues", "add"), newsletterIssues.send);
+router.delete("/newsletter/issues/:id", requirePermission("newsletterIssues"), requireActionOn("newsletterIssues", "delete"), newsletterIssues.remove);
 
 router.get("/visits/daily", visits.daily);
 

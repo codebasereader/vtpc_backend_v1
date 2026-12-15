@@ -2,7 +2,7 @@ const { HttpError } = require("../utils/errors");
 const { AdminUser } = require("../models");
 const { isSuperAdmin, permissionList } = require("../utils/access");
 const { record, endSession, touchSession } = require("../utils/audit");
-const { staffPermissionForGroup } = require("../config/permissions");
+const { staffPermissionForGroup, actionForRequest, VIEW_ONLY_KEYS } = require("../config/permissions");
 const { findByParam } = require("../utils/lookup");
 const { StaffMember } = require("../models");
 const env = require("../config/env");
@@ -92,6 +92,37 @@ function requirePermission(key) {
   };
 }
 
+// Sections where publishing a new item and replacing an existing one use the same request.
+const ADD_OR_EDIT_KEYS = new Set(["marketData"]);
+
+/**
+ * After the section check: a request that changes something also needs the matching
+ * add / edit / delete permission for that section. Reads need nothing more.
+ */
+function requireAction(key) {
+  return (req, res, next) => {
+    if (!req.user) return next(new HttpError(401, "Authentication required"));
+    if (isSuperAdmin(req.user) || VIEW_ONLY_KEYS.has(key)) return next();
+    const action = actionForRequest(req.method, req.path);
+    if (!action) return next();
+    const allowed =
+      ADD_OR_EDIT_KEYS.has(key) && action === "edit"
+        ? req.permissions?.has(`${key}:add`) || req.permissions?.has(`${key}:edit`)
+        : req.permissions?.has(`${key}:${action}`);
+    if (allowed) return next();
+    return forbidden(req, next, key);
+  };
+}
+
+/** A fixed action for one route, e.g. requireActionOn("newsletterIssues", "add"). */
+function requireActionOn(key, action) {
+  return (req, res, next) => {
+    if (!req.user) return next(new HttpError(401, "Authentication required"));
+    if (isSuperAdmin(req.user) || req.permissions?.has(`${key}:${action}`)) return next();
+    return forbidden(req, next, key);
+  };
+}
+
 function requireAnyPermission(...keys) {
   return (req, res, next) => {
     if (!req.user) return next(new HttpError(401, "Authentication required"));
@@ -124,8 +155,9 @@ function requireStaffAccess(req, res, next) {
       if (doc) needed.add(staffPermissionForGroup(doc.group));
       if (req.body?.group) needed.add(staffPermissionForGroup(req.body.group));
     }
+    const action = actionForRequest(req.method, "/");
     for (const key of needed) {
-      if (!key || !req.permissions.has(key)) {
+      if (!key || !req.permissions.has(key) || (action && !req.permissions.has(`${key}:${action}`))) {
         return forbidden(req, next, key || "orgChart");
       }
     }
@@ -138,6 +170,8 @@ module.exports = {
   attachUser,
   requirePasswordChanged,
   requirePermission,
+  requireAction,
+  requireActionOn,
   requireAnyPermission,
   requireAnyCatalogPermission,
   requireSuperAdmin,

@@ -22,6 +22,8 @@ const {
   warehouses,
   downloadCategories,
   downloads,
+  rtiMenus,
+  announcements,
 } = require("../controllers/resourcesController");
 const market = require("../controllers/marketIntelligenceController");
 const marketReleases = require("../controllers/marketReleaseController");
@@ -50,6 +52,8 @@ router.get("/gallery", gallery.listPublic);
 router.get("/gallery/:slug", gallery.getPublic);
 router.get("/download-categories", downloadCategories.list);
 router.get("/downloads", downloads.list);
+router.get("/rti-menus", rtiMenus.list);
+router.get("/announcements", announcements.list);
 router.get("/downloads/:id/file", downloadFile.sendAttachment);
 router.get("/homepage-content", homepage.get);
 router.get("/market-releases", marketReleases.listPublic);
